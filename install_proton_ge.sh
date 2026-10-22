@@ -1,9 +1,23 @@
+#!/usr/bin/env bash
+
 # Make a temporary working directory
 echo "Making sure temporary directory exists..."
 mkdir -p /tmp/proton-ge-custom
 cd /tmp/proton-ge-custom
 
 steam_dir=~/.steam/steam
+
+remove_old_versions() {
+    local current_version=$1 path
+
+    for path in "$steam_dir"/compatibilitytools.d/GE-Proton[0-9]*; do
+        [[ -d "$path" && "${path##*/}" != "$current_version" ]] || continue
+        printf 'Removing old GE-Proton version: %s...\n' "${path##*/}"
+        # No trailing slash: remove symlinks without touching their targets.
+        rm -rf -- "$path" || return 1
+    done
+    return 0
+}
 
 # Verify Steam data directory exists
 if [[ ! -d "$steam_dir" ]]; then
@@ -55,6 +69,7 @@ fi
 # Skip if already installed
 if [[ -d "$steam_dir/compatibilitytools.d/$release_name" ]]; then
     echo "Latest release $release_name is already installed."
+    remove_old_versions "$release_name" || exit 1
     exit 0
 fi
 
@@ -110,9 +125,26 @@ else
     fi
 fi
 
+# The archive's directory can differ from its architecture-specific filename.
+archive_contents=$(tar -tf "$tarball_name") \
+    || { echo "Error: Could not read release archive!" >&2; exit 1; }
+installed_version=${archive_contents%%$'\n'*}
+installed_version=${installed_version#./}
+installed_version=${installed_version%%/*}
+if [[ "$installed_version" != GE-Proton[0-9]* ]]; then
+    echo "Error: Unexpected GE-Proton directory in release archive." >&2
+    exit 1
+fi
+
 # Extract the GE-Proton tarball to the Steam compatibility tools folder
 echo "Extracting $tarball_name to the Steam compatibility tools folder..."
 tar -xf "$tarball_name" -C "$steam_dir/compatibilitytools.d/" \
     || { echo "Error: Extraction failed!" >&2; exit 1; }
+
+if [[ ! -d "$steam_dir/compatibilitytools.d/$installed_version" ]]; then
+    echo "Error: Installed GE-Proton directory not found." >&2
+    exit 1
+fi
+remove_old_versions "$installed_version" || exit 1
 
 echo "Done :)"

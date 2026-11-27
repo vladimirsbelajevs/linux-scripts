@@ -5,11 +5,64 @@ set -euo pipefail
 usage() {
     cat <<'EOF'
 Usage: ./cleanup-cache.sh [CACHE_DIRECTORY]
+       ./cleanup-cache.sh --packages [2|3]
 
 Lists immediate entries in the selected cache directory by size and lets you
 remove entries by entering comma-separated numbers. The default directory is
 ${XDG_CACHE_HOME:-$HOME/.cache}.
+
+Use --packages to clean pacman, selected Paru builds, npm, and pip caches.
+Pacman keeps three cached versions per package by default. Pass 2 to keep two.
 EOF
+}
+
+clean_package_caches() {
+    local keep_versions="$1" cache_home="${XDG_CACHE_HOME:-${HOME}/.cache}"
+    local package clone confirmation status=0 pacman_ready=0
+    local -a paru_clones=()
+    local -a build_files=('*.pkg.tar.*' '*.tar.gz' '*.deb' 'src/')
+
+    printf '\nPacman preview (keep %s cached versions per package)\n' "${keep_versions}"
+    if paccache --dryrun --keep "${keep_versions}"; then
+        pacman_ready=1
+    else
+        echo 'Could not preview the pacman cache. Skipping its cleanup.' >&2
+        status=1
+    fi
+
+    printf '\nParu preview of downloaded installers, build files, and cached package archives\n'
+    for package in android-studio visual-studio-code-bin google-chrome; do
+        clone="${cache_home}/paru/clone/${package}"
+        [ -e "${clone}/.git" ] || continue
+        printf '\n%s\n' "${package}"
+        if git -C "${clone}" clean -ndx -- "${build_files[@]}"; then
+            paru_clones+=("${clone}")
+        else
+            printf 'Could not preview %s. Skipping its cleanup.\n' "${package}" >&2
+            status=1
+        fi
+    done
+
+    printf '\nAlso clear the npm download cache and the pip HTTP and wheel caches.\n'
+    printf 'Close any active package builds. Type yes to run these cleanups: '
+    if ! read -r confirmation || [ "${confirmation}" != "yes" ]; then
+        echo 'Nothing removed.'
+        return "${status}"
+    fi
+
+    if [ "${pacman_ready}" -eq 1 ]; then
+        sudo paccache --remove --keep "${keep_versions}" || status=1
+    fi
+    for clone in "${paru_clones[@]}"; do
+        printf '\nCleaning Paru build files in %s\n' "${clone}"
+        git -C "${clone}" clean -fdx -- "${build_files[@]}" || status=1
+    done
+
+    printf '\nCleaning the npm download cache\n'
+    npm cache clean --force || status=1
+    printf '\nCleaning the pip cache\n'
+    python -m pip cache purge || status=1
+    return "${status}"
 }
 
 case "${1:-}" in
@@ -19,14 +72,24 @@ case "${1:-}" in
         ;;
 esac
 
+if [ "${EUID}" -eq 0 ]; then
+    echo 'Run this script as your regular user. It uses sudo for pacman cache removal.' >&2
+    exit 1
+fi
+
+if [ "${1:-}" = "--packages" ]; then
+    keep_versions="${2-3}"
+    if [ "$#" -gt 2 ] || ! [[ "${keep_versions}" =~ ^[23]$ ]]; then
+        usage >&2
+        exit 2
+    fi
+    clean_package_caches "${keep_versions}"
+    exit 0
+fi
+
 if [ "$#" -gt 1 ]; then
     usage >&2
     exit 2
-fi
-
-if [ "${EUID}" -eq 0 ]; then
-    echo "Do not run this script with sudo; it is intended for your user cache." >&2
-    exit 1
 fi
 
 cache_dir="${1:-${XDG_CACHE_HOME:-${HOME}/.cache}}"
@@ -81,11 +144,15 @@ for index in "${!cache_paths[@]}"; do
         "${display_name}"
 done
 
-printf '\nEnter comma-separated numbers to clear, or q to quit: '
+printf '\nEnter comma-separated numbers to clear, p for package caches, or q to quit: '
 read -r selection
 selection="${selection//[[:space:]]/}"
 
 case "${selection}" in
+    p|P)
+        clean_package_caches 3
+        exit 0
+        ;;
     q|Q|"")
         echo "Nothing removed."
         exit 0

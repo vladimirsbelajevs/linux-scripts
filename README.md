@@ -9,25 +9,22 @@ A collection of Linux desktop, gaming, display, development, and system-maintena
 
 ### `cleanup-cache.sh`
 
-Interactively lists immediate entries in `${XDG_CACHE_HOME:-$HOME/.cache}`,
-largest first, and permanently removes selected entries by number. Run it as
-your normal user:
+Shows the npm download cache, pip cache, pacman cache, and Paru build caches for
+Android Studio, VS Code, and Chrome. Run it as your normal user and type `yes`
+once to confirm cleanup.
 
 ```bash
 ./cleanup-cache.sh
 ```
 
-Enter comma-separated numbers such as `1,3,5`, review the selected entries and
-total size, and type `yes` to confirm. Pass a different cache directory when
-needed:
+The script uses `sudo` for pacman cache removal. Pacman keeps the three newest
+cached versions per package by default. Use `--keep 2` to keep two.
 
 ```bash
-./cleanup-cache.sh ~/.npm
+./cleanup-cache.sh --keep 2
 ```
 
-Use `--help` to display usage information. The script refuses to run with
-`sudo`, rejects unsafe cache roots, and validates every selected path before
-deletion. It requires GNU `du`, `find`, `numfmt`, `realpath`, and `sort`.
+Use `--help` to display usage information.
 
 ### `convert_tif_to_png.sh`
 

@@ -1,0 +1,9 @@
+# Managed by artcraft-adjust
+[Unit]
+Description=Watch the %i AppImage for CLI updates
+
+[Path]
+PathChanged=%h/AppImages/%i.appimage
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,3 @@
+interface:
+  display_name: "MaterialCraft Design"
+  short_description: "Build MaterialCraft graphs and export PBR maps via MCP or CLI"

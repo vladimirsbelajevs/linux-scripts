@@ -1,0 +1,9 @@
+# Managed by artcraft-adjust
+[Unit]
+Description=Refresh the installed %i CLI after an AppImage change
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/lib/artcraft-adjust/cli-sync.sh sync %i
+NoNewPrivileges=yes
+TimeoutStartSec=60

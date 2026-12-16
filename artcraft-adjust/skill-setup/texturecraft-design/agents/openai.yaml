@@ -1,0 +1,3 @@
+interface:
+  display_name: "TextureCraft Design"
+  short_description: "Paint meshes and export TextureCraft maps via MCP or CLI"

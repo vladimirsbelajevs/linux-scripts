@@ -1,0 +1,98 @@
+[
+  {
+    "repo": "hi3d-official/Hi3Dv1.0",
+    "revision": "23d1bace196f618265b4b0b9c90d95fa9a9b1df5",
+    "name": "model_index.json",
+    "directory": "Hi3D/Hi3Dv1.0",
+    "bytes": 224,
+    "digest": "b63881777731bd5093112b934721202d01771065"
+  },
+  {
+    "repo": "hi3d-official/Hi3Dv1.0",
+    "revision": "23d1bace196f618265b4b0b9c90d95fa9a9b1df5",
+    "name": "scheduler/scheduler_config.json",
+    "directory": "Hi3D/Hi3Dv1.0",
+    "bytes": 127,
+    "digest": "2a070592ea631dc2f158cf56ef0076cc87f2b872"
+  },
+  {
+    "repo": "hi3d-official/Hi3Dv1.0",
+    "revision": "23d1bace196f618265b4b0b9c90d95fa9a9b1df5",
+    "name": "transformer_1024/config.json",
+    "directory": "Hi3D/Hi3Dv1.0",
+    "bytes": 1337,
+    "digest": "daa180abc108fc26a5d60501d77b1118ae94a0f6"
+  },
+  {
+    "repo": "hi3d-official/Hi3Dv1.0",
+    "revision": "23d1bace196f618265b4b0b9c90d95fa9a9b1df5",
+    "name": "transformer_1024/model.safetensors",
+    "directory": "Hi3D/Hi3Dv1.0",
+    "bytes": 3675679280,
+    "digest": "a2ca5e44dde51cacecd59b42fceeb5f14e75d55e6dd047337752c4e6f281008c"
+  },
+  {
+    "repo": "hi3d-official/Hi3Dv1.0",
+    "revision": "23d1bace196f618265b4b0b9c90d95fa9a9b1df5",
+    "name": "transformer_512/config.json",
+    "directory": "Hi3D/Hi3Dv1.0",
+    "bytes": 1336,
+    "digest": "47d2b9e97f8002913a47dbd58c55ee1ae6fa2cf5"
+  },
+  {
+    "repo": "hi3d-official/Hi3Dv1.0",
+    "revision": "23d1bace196f618265b4b0b9c90d95fa9a9b1df5",
+    "name": "transformer_512/model.safetensors",
+    "directory": "Hi3D/Hi3Dv1.0",
+    "bytes": 3675679280,
+    "digest": "8ba88311dccf23463c6e10dd0d3bd5e0c5c35d1608c6f466413b6428b5ad8e56"
+  },
+  {
+    "repo": "hi3d-official/Hi3Dv1.0",
+    "revision": "23d1bace196f618265b4b0b9c90d95fa9a9b1df5",
+    "name": "vae/config.json",
+    "directory": "Hi3D/Hi3Dv1.0",
+    "bytes": 131,
+    "digest": "c4f94b13cc30945292da5aac233405496a271dcc"
+  },
+  {
+    "repo": "hi3d-official/Hi3Dv1.0",
+    "revision": "23d1bace196f618265b4b0b9c90d95fa9a9b1df5",
+    "name": "vae/model.safetensors",
+    "directory": "Hi3D/Hi3Dv1.0",
+    "bytes": 376629712,
+    "digest": "605d207c77f8db0b33c567a5861252f0090cf3c3604dfda1cfee09e8f0b53f3e"
+  },
+  {
+    "repo": "facebook/dinov2-large",
+    "revision": "47b73eefe95e8d44ec3623f8890bd894b6ea2d6c",
+    "name": "config.json",
+    "directory": "Hi3D/dinov2-large",
+    "bytes": 549,
+    "digest": "5def28dd2a0ecb2561a4649703f13c4dc595ee95"
+  },
+  {
+    "repo": "facebook/dinov2-large",
+    "revision": "47b73eefe95e8d44ec3623f8890bd894b6ea2d6c",
+    "name": "model.safetensors",
+    "directory": "Hi3D/dinov2-large",
+    "bytes": 1217522888,
+    "digest": "399fba97a95f22c36834418bc69373364a99af3a1153da1c0fb31db567c92e23"
+  },
+  {
+    "repo": "openai/clip-vit-large-patch14",
+    "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41",
+    "name": "config.json",
+    "directory": "Hi3D/clip-vit-large-patch14",
+    "bytes": 4519,
+    "digest": "2c19f6666e0e163c7954df66cb901353fcad088e"
+  },
+  {
+    "repo": "openai/clip-vit-large-patch14",
+    "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41",
+    "name": "model.safetensors",
+    "directory": "Hi3D/clip-vit-large-patch14",
+    "bytes": 1710540580,
+    "digest": "a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb"
+  }
+]

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(dirname -- "$(realpath -- "$0")")
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONNOUSERSITE=1
+export TRITON_CACHE_DIR="$root/cache/triton" CUDA_CACHE_PATH="$root/cache/cuda"
+export XDG_CACHE_HOME="$root/cache"
+unset PYTHONHOME PYTHONPATH
+if [[ ${1:-} == --self-test ]]; then
+    exec "$root/.venv/bin/python" -B "$root/self_test.py"
+fi
+if [[ ${1:-} == --download ]]; then
+    exec "$root/.venv/bin/python" -B "$root/storage.py" --download
+fi
+# Keep the shell to report GPU signals as normal exit codes to the TRELLIS.2 launcher.
+"$root/.venv/bin/python" -B "$root/refine.py" "$@"

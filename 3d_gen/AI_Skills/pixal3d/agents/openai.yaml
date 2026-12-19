@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pixal3D"
+  short_description: "Generate 3D meshes from one or multiple views with Hi3D"
+  default_prompt: "Use $pixal3d to check my single image or multi-view inputs, generate a GLB and keep both the coarse and Hi3D-refined meshes."

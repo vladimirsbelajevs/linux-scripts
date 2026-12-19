@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(dirname -- "$(realpath -- "$0")")
+unset PYTHONHOME PYTHONPATH
+export PYTHONNOUSERSITE=1
+case ${1:-} in
+    --self-test)
+        help=$(LD_LIBRARY_PATH="$root/engine" "$root/engine/trellis-cli" --help 2>&1) || true
+        [[ $help == *pixal3d* ]] || { echo "Pixal3D CLI unavailable" >&2; exit 1; }
+        "$root/.venv/bin/python" -B "$root/mv/mv_test.py"
+        exec "$root/../hi3d-refine/run" --self-test ;;
+    --download)
+        manifests=(--manifest "$root/models.json")
+        case "${2:-}" in
+            --single-only) ;;
+            '') manifests+=(--manifest "$root/mv_models.json") ;;
+            *) echo "Use --download [--single-only]" >&2; exit 2 ;;
+        esac
+        (( $# <= 2 )) || exit 2
+        "$root/.venv/bin/python" -B "$root/storage.py" --download "${manifests[@]}"
+        exec "$root/../hi3d-refine/run" --download ;;
+esac
+exec "$root/.venv/bin/python" -B "$root/geometry.py" "$@"

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export TRELLIS2_ROOT
+TRELLIS2_ROOT=$(dirname "$(readlink -f "$0")")
+exec "$TRELLIS2_ROOT/.venv/bin/python" -I "$TRELLIS2_ROOT/app/launcher.py" "$@"

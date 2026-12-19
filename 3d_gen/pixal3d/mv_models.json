@@ -1,0 +1,74 @@
+[
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "ckpts/shape_dec_next_dc_f16c32_fp16.json",
+    "directory": "Pixal3D/multiview",
+    "bytes": 678,
+    "digest": "e46164e905de0e68328f5f4b1f128b8dac608d97"
+  },
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16_mv.json",
+    "directory": "Pixal3D/multiview",
+    "bytes": 535,
+    "digest": "3628c8f5d6014a2f06d2b66162040fe84a94cbd9"
+  },
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16_mv.safetensors",
+    "directory": "Pixal3D/multiview",
+    "bytes": 5546764048,
+    "digest": "37b75c8f0f089a7e3e825dec035ac83b9c989efd14d0c8ada6a620d2be561c71"
+  },
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "ckpts/slat_flow_img2shape_dit_1_3B_512_bf16_mv.json",
+    "directory": "Pixal3D/multiview",
+    "bytes": 535,
+    "digest": "464b1fce1a9b03b3621d31660d93ece908b55a8f"
+  },
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "ckpts/slat_flow_img2shape_dit_1_3B_512_bf16_mv.safetensors",
+    "directory": "Pixal3D/multiview",
+    "bytes": 5546764048,
+    "digest": "043a0d7fc7ee81792fcb22f836c91f5aaf69f4fda15e25c38488db13dd7b77ec"
+  },
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "ckpts/ss_dec_conv3d_16l8_fp16.json",
+    "directory": "Pixal3D/multiview",
+    "bytes": 245,
+    "digest": "9f3affaf13ab29fe48105229da9fab72ea8de716"
+  },
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "ckpts/ss_flow_img_dit_1_3B_64_bf16_mv.json",
+    "directory": "Pixal3D/multiview",
+    "bytes": 503,
+    "digest": "90b55ed8a6febe9b67a0b7f98bfe76f54ae44f46"
+  },
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "ckpts/ss_flow_img_dit_1_3B_64_bf16_mv.safetensors",
+    "directory": "Pixal3D/multiview",
+    "bytes": 5359822584,
+    "digest": "e7ce63050e317cff70ed2c6dfcc549e668cd948c47347f31985fd4996b4ce5a6"
+  },
+  {
+    "repo": "TencentARC/Pixal3D",
+    "revision": "b0cb2e1b794cab9aa0ac38a95d794a4d9337437f",
+    "name": "pipeline_mv.json",
+    "directory": "Pixal3D/multiview",
+    "bytes": 6036,
+    "digest": "da999abd22cf3e8708ab31c283f00b332100b913"
+  }
+]

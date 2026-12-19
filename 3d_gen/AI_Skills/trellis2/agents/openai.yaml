@@ -1,0 +1,4 @@
+interface:
+  display_name: "TRELLIS.2"
+  short_description: "Generate OBJ or PLY geometry with TRELLIS.2 and Hi3D"
+  default_prompt: "Use $trellis2 to turn my cutout into an untextured OBJ with Hi3D refinement and keep the coarse PLY."

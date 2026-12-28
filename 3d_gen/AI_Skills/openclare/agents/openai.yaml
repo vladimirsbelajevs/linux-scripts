@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenClare"
+  short_description: "Guide and verify quad retopology with OpenClare"
+  default_prompt: "Use $openclare to retopologize the fitted assembly, preserve the master, and validate the quad mesh in Blender."

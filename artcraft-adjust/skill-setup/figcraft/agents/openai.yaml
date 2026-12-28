@@ -1,3 +1,3 @@
 interface:
-  display_name: "FigCraft Design"
+  display_name: "FigCraft"
   short_description: "Design and export FigCraft interfaces via MCP or CLI"

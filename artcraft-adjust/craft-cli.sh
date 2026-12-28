@@ -14,13 +14,24 @@ lib="$HOME/.local/lib/artcraft-adjust"
 installed="$lib/$app-cli"
 # When asked to launch a closed app, the CLI looks beside its own executable.
 launcher="$lib/$app"
+script=$(readlink -f -- "$0")
+launcher_source="${script%/*}/agent-launch.sh"
 
 points_to() {
   [ -L "$1" ] && [ "$(readlink -- "$1")" = "$2" ]
 }
 
+current_launcher() {
+  [ ! -L "$launcher" ] && [ -f "$launcher" ] && cmp -s -- "$launcher_source" "$launcher"
+}
+
+managed_launcher() {
+  # Earlier setup versions linked directly to the AppImage.
+  points_to "$launcher" "$image" || current_launcher
+}
+
 managed_binary() {
-  points_to "$cli" "$installed" || points_to "$launcher" "$image"
+  points_to "$cli" "$installed" || managed_launcher
 }
 
 legacy_wrapper() {
@@ -46,10 +57,14 @@ case "${1-}" in
     elif [ -e "$cli" ] || [ -L "$cli" ]; then
       printf 'Leaving the independent installation at %s unchanged.\n' "$cli"
     fi
-    if points_to "$launcher" "$image"; then rm -f -- "$launcher"; fi
+    if managed_launcher; then rm -f -- "$launcher"; fi
     exit 0
     ;;
   add)
+    if [ ! -f "$launcher_source" ]; then
+      printf 'Missing agent launcher template: %s\n' "$launcher_source" >&2
+      exit 1
+    fi
     if [ ! -x "$image" ]; then
       printf 'Missing or non-executable AppImage: %s\n' "$image" >&2
       exit 1
@@ -71,7 +86,7 @@ check_link() {
 }
 
 if ! legacy_wrapper; then check_link "$cli" "$installed"; fi
-check_link "$launcher" "$image"
+if [ "$1" = add ] && ! current_launcher; then check_link "$launcher" "$image"; fi
 if [ -L "$installed" ] || { [ -e "$installed" ] && [ ! -f "$installed" ]; }; then
   printf 'Unexpected file at %s. Leaving it unchanged.\n' "$installed" >&2
   exit 1
@@ -123,7 +138,11 @@ elif [ -e "$installed" ] && ! managed_binary; then
 else
   mv -fT -- "$binary" "$installed"
 fi
-if [ ! -L "$launcher" ]; then ln -sT -- "$image" "$launcher"; fi
+if ! current_launcher || [ ! -x "$launcher" ]; then
+  # Replace the old link itself, never the AppImage it points at.
+  install -m 755 -- "$launcher_source" "$stage/launcher"
+  mv -fT -- "$stage/launcher" "$launcher"
+fi
 if legacy_wrapper; then
   # Replace the wrapper only after the standalone CLI passed its version check.
   ln -s -- "$installed" "$stage/link"

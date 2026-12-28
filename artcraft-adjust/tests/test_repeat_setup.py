@@ -58,11 +58,12 @@ class RepeatSetupTest(unittest.TestCase):
             images["figcraft"].write_text(APPIMAGE)
 
             menu("a\n1\n")
-            for app, image in images.items():
+            for app in images:
                 binary = lib / f"{app}-cli"
                 self.assertTrue(os.access(binary, os.X_OK))
                 self.assertEqual((cli.parent / binary.name).readlink(), binary)
-                self.assertEqual((lib / app).readlink(), image)
+                self.assertFalse((lib / app).is_symlink())
+                self.assertTrue(os.access(lib / app, os.X_OK))
             before = {p: p.lstat() for p in [*lib.iterdir(), *cli.parent.iterdir()]}
             menu("a\n1\n")
             for path, stat in before.items():
@@ -88,6 +89,49 @@ class RepeatSetupTest(unittest.TestCase):
             menu("1\n1\n", 1)
             menu("r\n1\n1\ny\n")
             self.assertEqual(unrelated.read_text(), "independent installation")
+
+    def test_agent_launchers(self):
+        with tempfile.TemporaryDirectory(prefix="artcraft launch ") as folder:
+            home = Path(folder)
+            lib = home / ".local/lib/artcraft-adjust"
+            lib.mkdir(parents=True)
+            runner = home / "systemd-run"
+            runner.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$HOME/args"\nexit "${STATUS:-0}"\n')
+            runner.chmod(0o755)
+            env = dict(PATH=f"{home}:/usr/bin:/bin", HOME=home)
+            for app in APPS:
+                # Upgrade the direct AppImage symlinks created by earlier installers.
+                image = make_image(home, app)
+                (lib / app).symlink_to(image)
+            subprocess.run([SCRIPT], cwd=home, env=env, input="a\n1\n",
+                           text=True, capture_output=True, check=True, timeout=10)
+            for app in APPS:
+                image = home / "AppImages" / f"{app}.appimage"
+                self.assertEqual(image.read_text(), APPIMAGE)
+                launcher = lib / app
+                args = ["project $HOME with spaces", "--example"]
+                result = subprocess.run([launcher, *args], env=env, cwd=home,
+                                        text=True, capture_output=True, check=True, timeout=5)
+                self.assertEqual(result.stdout, "")
+                options = (home / "args").read_text().splitlines()
+                self.assertEqual(options[-4:], ["--", str(image), *args])
+                self.assertIn("--user", options)
+                self.assertIn("--collect", options)
+                self.assertIn("--setenv=APPIMAGE_EXTRACT_AND_RUN=1", options)
+                self.assertIn(f"--setenv={app.upper()}_NO_DESKTOP_INTEGRATION=1", options)
+                self.assertIn("--expand-environment=no", options)
+                self.assertFalse({"--wait", "--pipe", "--scope"}.intersection(options))
+                failed = subprocess.run([launcher], env=dict(env, STATUS="23"), cwd=home, timeout=5)
+                self.assertEqual(failed.returncode, 23)
+
+            custom = lib / "figcraft"
+            custom.write_text("#!/bin/sh\nexit 0\n")
+            refused = subprocess.run([SCRIPT], env=env, cwd=home, input="1\n1\n",
+                                     text=True, capture_output=True, timeout=10)
+            self.assertEqual(refused.returncode, 1)
+            subprocess.run([SCRIPT], env=env, cwd=home, input="r\na\n1\ny\n",
+                           text=True, capture_output=True, check=True, timeout=10)
+            self.assertEqual(list(lib.iterdir()), [custom])
 
     def test_existing_entries_and_errors(self):
         # A stub makes any unexpected client invocation visible.

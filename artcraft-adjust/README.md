@@ -31,7 +31,7 @@ Keep the executable AppImages under `~/AppImages/` with the filenames below. The
 | `materialcraft.appimage` | `materialcraft-cli` | `materialcraft` |
 | `texturecraft.appimage` | `texturecraft-cli` | `texturecraft` |
 
-All three apps use `add-craft.sh` and `remove-craft.sh`. The shared CLI installer extracts the native `usr/bin/<app>-cli` from each AppImage into `~/.local/lib/artcraft-adjust/` and links it into `~/.local/bin/`. A link beside each binary points to its AppImage so the CLI can start the desktop app when requested.
+All three apps use `add-craft.sh` and `remove-craft.sh`. The shared CLI installer extracts the native `usr/bin/<app>-cli` from each AppImage into `~/.local/lib/artcraft-adjust/` and links it into `~/.local/bin/`. Component **1** also installs an agent launcher beside each native CLI.
 
 **Upgrading from the FigCraft wrapper?** Choose **1 → 1** for FigCraft alone or **A → 1** for all three CLIs. Setup replaces the original wrapper only after the extracted binary passes its version check. The CLI path stays the same, so existing MCP registrations continue to work.
 
@@ -57,6 +57,20 @@ For FigCraft, check the watcher with `systemctl --user status artcraft-sync@figc
 ## Automatic window discovery
 
 The installer registers stdio servers globally in Codex and at user scope in Claude Code. Each app has a separate folder for reading and writing project files under `~/Documents/ArtCraft/Agents/` named `FigCraft`, `MaterialCraft` or `TextureCraft`. The installer leaves desktop launchers alone.
+
+### Starting a window from an agent
+
+When MCP requests a closed app, the native CLI calls the launcher beside it. To upgrade older direct AppImage links, run **A → 1** once. No MCP re-registration is needed. Agents can also open a specific app explicitly when a live window is required.
+
+```sh
+"$HOME/.local/lib/artcraft-adjust/figcraft"
+"$HOME/.local/lib/artcraft-adjust/materialcraft"
+"$HOME/.local/lib/artcraft-adjust/texturecraft"
+```
+
+Each launcher uses `systemd-run --user --collect` and sets `APPIMAGE_EXTRACT_AND_RUN=1` inside the transient service. This avoids FUSE and keeps the window alive when the agent shell exits. Only the GUI runs in the service. Saved-file commands and MCP stdio still run directly. Nothing starts at login.
+
+Launching requires access to the graphical session's systemd user bus. If the agent cannot reach it, use an approved desktop launch or open the app normally. Check that MCP sees the intended live window before editing. A client already in a headless session may need to reconnect.
 
 ### Allow agents to edit open windows
 
